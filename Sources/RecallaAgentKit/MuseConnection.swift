@@ -41,7 +41,6 @@ public final class MuseConnection: ObservableObject {
 
     private let provider: any AgentRecordingProvider
     let productName: String
-    let plugins: MusePluginStore
     private let storage: URL
     private let origin: String
     private let session = URLSession(configuration: .ephemeral, delegate: MuseNoRedirect(), delegateQueue: nil)
@@ -80,17 +79,14 @@ public final class MuseConnection: ObservableObject {
         productName: String,
         provider: any AgentRecordingProvider,
         storageDirectory: URL = .applicationSupportDirectory,
-        pluginSource: any AgentPluginSource = AppleMuseSource(),
         endpoint: String? = nil
     ) {
         self.productName = productName
         self.provider = provider
-        self.plugins = MusePluginStore(source: pluginSource)
         storage = storageDirectory.appendingPathComponent("RecallaAgentKit/MUSE-v1.json")
         origin = endpoint ?? "https://mcp.unissecure.com"
         // Never import credentials from the former built-in connector.
-        if FileManager.default.fileExists(atPath: storage.path) { plugins.refresh() }
-        if plugins.installed, self.configured, let data = try? Data(contentsOf: storage),
+        if self.configured, let data = try? Data(contentsOf: storage),
            let saved = try? JSONDecoder().decode(Pair.self, from: data),
            saved.origin == origin, saved.authorized == true, saved.confirmed {
             pair = saved
@@ -119,7 +115,7 @@ public final class MuseConnection: ObservableObject {
     }
 
     func connectMuse(history: Bool) {
-        guard plugins.installed, configured, pair == nil, let device = try? Self.random(), let grant = try? Self.random() else { return }
+        guard configured, pair == nil, let device = try? Self.random(), let grant = try? Self.random() else { return }
         stop()
         includesHistory = history
         let since = history ? Date.distantPast : Date()

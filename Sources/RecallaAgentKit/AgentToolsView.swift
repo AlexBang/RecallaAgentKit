@@ -40,14 +40,13 @@ private extension View {
 }
 
 public struct AgentToolsView: View {
-    @EnvironmentObject private var muse: MuseConnection
     public init() {}
 
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text("AI 助手").font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
-                MuseRow(plugins: muse.plugins)
+                MuseRow()
             }.padding(20)
         }
         .background(AgentTheme.background)
@@ -58,24 +57,12 @@ public struct AgentToolsView: View {
 
 private struct MuseRow: View {
     @EnvironmentObject private var muse: MuseConnection
-    @Environment(\.scenePhase) private var scenePhase
-    @ObservedObject var plugins: MusePluginStore
     @State private var showSettings = false
-
-    private var available: Bool { plugins.installed }
-    private var downloading: Bool {
-        if case .downloading = plugins.state { return true }
-        return false
-    }
 
     var body: some View {
         Button {
-            if available {
-                if muse.phase == .idle { muse.connectMuse(history: true) }
-                showSettings = true
-            } else {
-                Task { await plugins.install() }
-            }
+            if muse.phase == .idle { muse.connectMuse(history: true) }
+            showSettings = true
         } label: {
             HStack(spacing: 12) {
                 MuseLogo(size: 58)
@@ -84,51 +71,24 @@ private struct MuseRow: View {
                     Text("你的全天候 AI 助手").font(.subheadline).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
-                Group {
-                    if available {
-                        Text(muse.displayPhase == .idle ? "连接" : muse.displayPhase.title)
-                    } else if plugins.state == .unsupported {
-                        Text("需要 iOS 26")
-                    } else if case .downloading(let progress) = plugins.state {
-                        if let progress { Text(progress, format: .percent.precision(.fractionLength(0))) }
-                        else { ProgressView().controlSize(.small).accessibilityLabel("下载中") }
-                    } else {
-                        Label(plugins.state == .failed ? "重试" : "下载", systemImage: "arrow.down.circle")
-                    }
-                }
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(AgentTheme.accent)
-                .padding(.horizontal, 12).padding(.vertical, 7)
-                .background(AgentTheme.accent.opacity(0.09), in: Capsule())
+                Text(muse.displayPhase == .idle ? "连接 MUSE" : muse.displayPhase.title)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(AgentTheme.accent)
+                    .padding(.horizontal, 12).padding(.vertical, 7)
+                    .background(AgentTheme.accent.opacity(0.09), in: Capsule())
             }
             .padding(.vertical, 14).padding(.horizontal, 16).agentCard()
         }
         .buttonStyle(.plain)
-        .disabled(downloading || plugins.state == .unsupported)
-        .accessibilityIdentifier(available ? "muse-open" : "muse-download")
+        .accessibilityIdentifier("muse-open")
         .navigationDestination(isPresented: $showSettings) {
-            if let manifest = plugins.manifest {
-                PhoneMuseSettings(manifest: manifest)
-            } else {
-                Text("请返回工具页重新下载 MUSE。")
-            }
-        }
-        .onAppear { plugins.refresh() }
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .active { plugins.refresh() }
-        }
-        if plugins.state == .failed && !available {
-            Text("暂时无法下载 MUSE，请稍后重试。").font(.footnote).foregroundStyle(.secondary)
+            PhoneMuseSettings()
         }
     }
 }
 
 private struct PhoneMuseSettings: View {
     @EnvironmentObject private var muse: MuseConnection
-    let manifest: MuseManifest
-    private func render(_ text: String) -> String {
-        text.replacingOccurrences(of: "{app}", with: muse.productName)
-    }
     @State private var copied = false
     @State private var disconnect = false
     @Environment(\.dismiss) private var dismiss
@@ -152,7 +112,7 @@ private struct PhoneMuseSettings: View {
                 }
                 .padding(.top, 24)
 
-                Text(render(manifest.description))
+                Text("MUSE 是你的 AI 助手。它会整理和分析 \(muse.productName) 记录的全天对话，帮你理清思路、制定计划，处理工作和生活中的大小事。")
                     .font(.body).lineSpacing(4)
                     .padding(.horizontal, 12)
 
@@ -218,8 +178,8 @@ private struct PhoneMuseSettings: View {
                         .font(.subheadline).foregroundStyle(.secondary)
                     primary(copied ? "已复制" : "复制", icon: copied ? "checkmark" : "doc.on.doc") {
                         UIPasteboard.general.string = connected
-                            ? render(manifest.sync)
-                            : render(manifest.invitation) + "\n" + endpoint
+                            ? "请只用已连接的 \(muse.productName) iPhone，静默整理和分析 \(muse.productName) 新记录的对话，无需回复或汇报进度。"
+                            : "请只连接下面这台 iPhone，单独添加“\(muse.productName) iPhone”连接器。只显示必要的授权提示，无需回复或复述步骤。授权后按连接器的说明自动整理录音，首次和以后都静默完成。" + "\n" + endpoint
                         copied = true
                     }
                     .accessibilityIdentifier("muse-copy")

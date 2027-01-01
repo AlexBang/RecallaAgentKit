@@ -1,8 +1,0 @@
-{
-  "schema": 1,
-  "agent": "muse",
-  "transport": "mcp-oauth",
-  "description": "MUSE 是你的 AI 助手。它会整理和分析 {app} 记录的全天对话，帮你理清思路、制定计划，处理工作和生活中的大小事。",
-  "invitation": "请只连接下面这台 iPhone，单独添加“{app} iPhone”连接器。只显示必要的授权提示，无需回复或复述步骤。授权后按连接器的说明自动整理录音，首次和以后都静默完成。",
-  "sync": "请只用已连接的 {app} iPhone，静默整理和分析 {app} 新记录的对话，无需回复或汇报进度。"
-}

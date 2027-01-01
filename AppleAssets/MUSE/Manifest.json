@@ -1,6 +1,0 @@
-{
-  "assetPackID": "recalla-muse-v1",
-  "downloadPolicy": {"onDemand": {}},
-  "fileSelectors": [{"file": "recalla-muse.json"}],
-  "platforms": ["iOS"]
-}
