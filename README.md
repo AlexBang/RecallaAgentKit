@@ -4,7 +4,7 @@
 
 ## 接入 RecallaMemo
 
-在 Xcode 的 Add Package Dependencies 中添加git@github.com:AlexBang/RecallaAgentKit.git 并选择版本 0.2.0，将 RecallaAgentKit 产品链接到 App。私有仓库需要读取权限。也可以检出源码并选择 Add Local。开发 SDK 时直接打开 Package.swift。
+在 Xcode 的 Add Package Dependencies 中添加 `https://github.com/AlexBang/RecallaAgentKit.git`，选择精确版本 `0.2.1`，再将 `RecallaAgentKit` 产品链接到 App。也可以检出源码并选择 Add Local。开发 SDK 时直接打开 Package.swift。
 
 1. 实现 AgentRecordingProvider。recordingRoot 指向录音根目录，recordings() 在后台返回允许共享且已关闭的单声道 PCM16 WAV 文件，提供相对路径、实际字节数及可选 SHA-256。不要返回录制中、已删除或未经授权的文件。
 2. 在 App 根视图持有一个 MuseConnection 实例并注入环境。将工具页挂在现有导航栈中。
@@ -31,5 +31,6 @@ struct MemoTools: View {
 ## 发布与验证
 
 - 在包目录运行 `swift test`，独立构建可运行 `xcodebuild -scheme RecallaAgentKit -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build`。
+- MUSE 标志作为资源目录打包，工具页和连接页都从模块资源包加载；不要改回散装 PNG。
 - 从 0.1.0 升级时删除 pluginSource 参数、下载扩展、测试资源和仅供扩展使用的 App Group 与 BA 配置。已确认的 SDK 配对仍可恢复。
 - 验收顺序为连接、复制邀请、授权、重启后保持已连接、断开。切勿提交录音或授权链接。
