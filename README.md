@@ -12,7 +12,7 @@
 
 `https://github.com/AlexBang/RecallaAgentKit.git`
 
-选择精确版本 `0.2.1`，再把 `RecallaAgentKit` 产品链接到 RecallaMemo App target。也可以检出源码并选择 Add Local。开发 SDK 时直接打开 Package.swift。
+选择精确版本 `0.2.2`，再把 `RecallaAgentKit` 产品链接到 RecallaMemo App target。也可以检出源码并选择 Add Local。开发 SDK 时直接打开 Package.swift。
 
 ### 2. 实现 Memo 的录音 Provider
 
@@ -124,11 +124,11 @@ Section("工具与连接") {
 
 ### 5. 用户流程与验收
 
-用户在宿主入口打开 `AgentToolsView()`，点「连接 MUSE」，复制邀请发给 MUSE，再回到 App 确认录音授权。SDK 将授权独立保存在应用支持目录的 `RecallaAgentKit/MUSE-v1.json`，只恢复已确认的新授权，不导入 RecallaMic 或旧版连接。
+用户在宿主入口打开 `AgentToolsView()`，点「连接 MUSE」。SDK 在需要发送邀请或整理指令时提供「复制并打开 MUSE」：先把完整文本写入系统剪贴板，再尝试通过 `hatch://` 打开 iPhone 上的 Muse。iOS 不允许 RecallaMic 或 RecallaMemo 代替用户把文本输入另一个 App，因此用户仍需在 Muse 点一次粘贴并发送，然后回到宿主确认录音授权。SDK 将授权独立保存在应用支持目录的 `RecallaAgentKit/MUSE-v1.json`，只恢复已确认的新授权，不导入 RecallaMic 或旧版连接。
 
 交给 AI 完成集成后，至少验证：
 
-1. RecallaMemo 能解析精确版本 `0.2.1` 并编译 iOS App target。
+1. RecallaMemo 能解析精确版本 `0.2.2` 并编译 iOS App target。
 2. 宿主设置页能看到入口，进入后有 MUSE 卡片和蓝色 MUSE logo。
 3. `AgentToolsView()` 能取得 App 根部同一个 `MuseConnection`，页面切换不会重复创建连接。
 4. 未完成、正在写入或已删除的录音不会出现在 `recordings()` 返回值中。

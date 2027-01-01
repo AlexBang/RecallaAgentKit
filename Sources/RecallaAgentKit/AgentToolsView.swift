@@ -173,14 +173,19 @@ private struct PhoneMuseSettings: View {
                 let connected = muse.displayPhase == .connected
                 VStack(spacing: 16) {
                     Text(connected
-                         ? "想现在就整理对话？复制后发给 MUSE。"
-                         : "复制后发给 MUSE，再回到这里确认连接。")
+                         ? "复制并打开 MUSE 后，粘贴并发送即可开始整理对话。"
+                         : "复制并打开 MUSE 后，粘贴并发送，再回到这里确认连接。")
                         .font(.subheadline).foregroundStyle(.secondary)
-                    primary(copied ? "已复制" : "复制", icon: copied ? "checkmark" : "doc.on.doc") {
-                        UIPasteboard.general.string = connected
+                    primary(
+                        copied ? "已复制" : "复制并打开 MUSE",
+                        icon: copied ? "checkmark" : "doc.on.doc"
+                    ) {
+                        let message = connected
                             ? "请只用已连接的 \(muse.productName) iPhone，静默整理和分析 \(muse.productName) 新记录的对话，无需回复或汇报进度。"
                             : "请只连接下面这台 iPhone，单独添加“\(muse.productName) iPhone”连接器。只显示必要的授权提示，无需回复或复述步骤。授权后按连接器的说明自动整理录音，首次和以后都静默完成。" + "\n" + endpoint
+                        UIPasteboard.general.string = message
                         copied = true
+                        openMuseApp()
                     }
                     .accessibilityIdentifier("muse-copy")
                 }
@@ -193,6 +198,16 @@ private struct PhoneMuseSettings: View {
         case .ready, .opening:
             EmptyView()
         }
+    }
+
+    private func openMuseApp() {
+        #if targetEnvironment(simulator)
+        // Simulator UI tests verify the copied state without leaving the app.
+        return
+        #else
+        guard let appURL = URL(string: "hatch://") else { return }
+        UIApplication.shared.open(appURL)
+        #endif
     }
 
     private func primary(_ title: String, icon: String? = nil, action: @escaping () -> Void) -> some View {
