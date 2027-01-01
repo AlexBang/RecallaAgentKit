@@ -181,8 +181,8 @@ private struct PhoneMuseSettings: View {
                         icon: copied ? "checkmark" : "doc.on.doc"
                     ) {
                         let message = connected
-                            ? "我现在正在使用 \(muse.productName) iPhone 和 MUSE，请按你的 Skill 指引继续。"
-                            : "我现在正在将 \(muse.productName) iPhone 连接到 MUSE，请按你的 Skill 指引完成连接：\n" + endpoint
+                            ? "我已经连接了 \(muse.productName) iPhone，请继续帮我处理 MUSE 里的新录音。"
+                            : "我正在连接 \(muse.productName) iPhone 到 MUSE，请帮我完成连接：\n" + endpoint
                         UIPasteboard.general.string = message
                         copied = true
                         openMuseApp()
